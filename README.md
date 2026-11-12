@@ -22,16 +22,12 @@ Rank 7 of 26 in the msa Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How LatticeAlign works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot.*
 
-The C++ executable reads FASTA and stores sparse match posteriors from a three-state forward–backward alignment model using scaled BLOSUM62 scores.
-For sequence lengths differing by more than 150 residues, it averages two gap models unless the large-matrix fallback applies.
-It downweights sequences with high posterior-estimated identity and performs two consistency passes by default, combining matches through all intermediate sequences in families of up to 24 sequences and through the 12 highest-ranked intermediates in larger families.
-Average linkage determines the profile merge order.
-Profile dynamic programming maximizes normalized, weighted posterior scores with gap-opening penalties, free extensions and free terminal gaps.
-Two default refinement passes visit guide-tree splits in a deterministic pseudorandom order that changes between passes, at most 24 splits per pass above 40 sequences.
-Each split loses all-gap columns and is realigned without an improvement test.
-Above 40 sequences, each pairwise posterior row retains at most 32 entries; for any family with more than one sequence, a memory estimate can lower this cap to as few as four.
-Pair matrices above 100 million residue pairs and profile matrices above 60 million column pairs use proportional-position fallbacks instead of their respective dynamic programs; consistency is skipped above 30 million residue pairs.
-Output preserves parsed headers, residue case and input order.
+- Compute sparse match posteriors with a three-state forward–backward model using scaled BLOSUM62 scores
+- Average two gap models for length differences above 150 residues unless the large-matrix fallback applies
+- Run two consistency passes by default, skipping consistency above 30 million residue pairs
+- Merge profiles in average-linkage order using normalized, weighted posteriors and gap-opening penalties
+- Refine guide-tree splits in two passes by default, without an improvement test
+- Use proportional-position fallbacks above 100 million residue pairs or 60 million column pairs
 
 ## Design compared with established tools
 
