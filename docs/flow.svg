@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1557" viewBox="0 0 480 1557" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How LatticeAlign works</title>
+<desc id="figure-description">LatticeAlign, msa: 12 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1556" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">LatticeAlign</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">msa · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="768" width="464" height="125" fill="#edf2f3" rx="6" data-loop="0"/>
+<rect x="8" y="913" width="464" height="464" fill="#edf2f3" rx="6" data-loop="1"/>
+<path d="M240,204 V228" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,317 V341" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,430 V454" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,543 V567" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,656 V680" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,748 V796" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,885 V941" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1030 V1054" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1143 V1167" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1256 V1280" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1369 V1401" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1469 V1493" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="proteins"/>
+<rect x="34" y="774" width="122.29" height="16" fill="#edf2f3"/>
+<path d="M27,779 A6,6 0 1,0 28,784 M27,779 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="785.96" font-size="11" fill="#56657a">2 consistency rounds</text>
+<rect x="34" y="919" width="140.594" height="16" fill="#edf2f3"/>
+<path d="M27,924 A6,6 0 1,0 28,929 M27,924 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="930.96" font-size="11" fill="#56657a">N−1 progressive merges</text>
+<g data-stage="encode">
+<rect x="16" y="136" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Encode protein residues</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Read N proteins; encode 20 amino acids for substitution scores</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">×0.30; unknown residues score −0.20.</text>
+</g>
+<g data-stage="posterior">
+<rect x="16" y="228" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="247.96" font-size="11" fill="#56657a" font-weight="600">Residue scoring · Gap model · If fit</text>
+<text x="28" y="270.04" font-size="14" fill="#202c3a" font-weight="600">Infer pairwise matches</text>
+<text x="28" y="290.32" font-size="12" fill="#56657a">For ≤10^8 residue pairs: forward–backward; gap open 0.02, extend</text>
+<text x="28" y="305.32" font-size="12" fill="#56657a">0.75; terminal log weight −0.08.</text>
+</g>
+<g data-stage="blend">
+<rect x="16" y="341" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="360.96" font-size="11" fill="#56657a" font-weight="600">If lengths differ by &gt;150</text>
+<text x="28" y="383.04" font-size="14" fill="#202c3a" font-weight="600">Blend gap models</text>
+<text x="28" y="403.32" font-size="12" fill="#56657a">For pair grids ≤10^8: mix equal parts with a second model; gap</text>
+<text x="28" y="418.32" font-size="12" fill="#56657a">extension 0.95, terminal log weight −0.02.</text>
+</g>
+<g data-stage="large_pairs">
+<rect x="16" y="454" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="473.96" font-size="11" fill="#56657a" font-weight="600">If pair grid &gt;10^8</text>
+<text x="28" y="496.04" font-size="14" fill="#202c3a" font-weight="600">Place oversized pairs</text>
+<text x="28" y="516.32" font-size="12" fill="#56657a">Assign support 0.6 to matches at proportional residue positions</text>
+<text x="28" y="531.32" font-size="12" fill="#56657a">instead of computing posteriors.</text>
+</g>
+<g data-stage="similarity">
+<rect x="16" y="567" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="586.96" font-size="11" fill="#56657a" font-weight="600">If N&gt;1</text>
+<text x="28" y="609.04" font-size="14" fill="#202c3a" font-weight="600">Summarize pair support</text>
+<text x="28" y="629.32" font-size="12" fill="#56657a">Cap each row at 32 entries if N&gt;40, tighter if memory requires;</text>
+<text x="28" y="644.32" font-size="12" fill="#56657a">similarity is support/shorter length.</text>
+</g>
+<g data-stage="weights">
+<rect x="16" y="680" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="701.04" font-size="14" fill="#202c3a" font-weight="600">Downweight close sequences</text>
+<text x="28" y="721.32" font-size="12" fill="#56657a">Weight = 1/(1 + neighbours with posterior-weighted identity ≥85 %);</text>
+<text x="28" y="736.32" font-size="12" fill="#56657a">normalize to mean 1.</text>
+</g>
+<g data-stage="consistency">
+<rect x="16" y="796" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="815.96" font-size="11" fill="#56657a" font-weight="600">Residue scoring · If N&gt;1</text>
+<text x="28" y="838.04" font-size="14" fill="#202c3a" font-weight="600">Transform match support</text>
+<text x="28" y="858.32" font-size="12" fill="#56657a">Mix direct and weighted transitive support; all intermediates if N≤24,</text>
+<text x="28" y="873.32" font-size="12" fill="#56657a">else 12; skip pair grids &gt;3×10^7.</text>
+</g>
+<g data-stage="guide">
+<rect x="16" y="941" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="960.96" font-size="11" fill="#56657a" font-weight="600">Guide tree · If N&gt;1</text>
+<text x="28" y="983.04" font-size="14" fill="#202c3a" font-weight="600">Choose profile partners</text>
+<text x="28" y="1003.32" font-size="12" fill="#56657a">Start with single sequences; use UPGMA to select clusters with</text>
+<text x="28" y="1018.32" font-size="12" fill="#56657a">highest mean fixed pair similarity.</text>
+</g>
+<g data-stage="profile_dp">
+<rect x="16" y="1054" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1073.96" font-size="11" fill="#56657a" font-weight="600">Gap model · Alignment algorithm · If fit</text>
+<text x="28" y="1096.04" font-size="14" fill="#202c3a" font-weight="600">Align profile columns</text>
+<text x="28" y="1116.32" font-size="12" fill="#56657a">For ≤6×10^7 cells: global DP on weighted mean support; gap open</text>
+<text x="28" y="1131.32" font-size="12" fill="#56657a">0.08, extension 0; terminal gaps free.</text>
+</g>
+<g data-stage="large_profiles">
+<rect x="16" y="1167" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1186.96" font-size="11" fill="#56657a" font-weight="600">If profile grid &gt;6×10^7</text>
+<text x="28" y="1209.04" font-size="14" fill="#202c3a" font-weight="600">Place oversized profiles</text>
+<text x="28" y="1229.32" font-size="12" fill="#56657a">Pair columns by relative position and insert gaps as needed,</text>
+<text x="28" y="1244.32" font-size="12" fill="#56657a">preserving every existing column.</text>
+</g>
+<g data-stage="assemble">
+<rect x="16" y="1280" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1299.96" font-size="11" fill="#56657a" font-weight="600">Assembly strategy · If N&gt;1</text>
+<text x="28" y="1322.04" font-size="14" fill="#202c3a" font-weight="600">Join profile rows</text>
+<text x="28" y="1342.32" font-size="12" fill="#56657a">Preserve child columns and insert gaps across rows; replace both</text>
+<text x="28" y="1357.32" font-size="12" fill="#56657a">guide clusters with the merged profile.</text>
+</g>
+<g data-stage="refine">
+<rect x="16" y="1401" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1422.04" font-size="14" fill="#202c3a" font-weight="600">Refine and export alignment</text>
+<text x="28" y="1442.32" font-size="12" fill="#56657a">Two passes realign shuffled guide splits (24/pass if N&gt;40); accept</text>
+<text x="28" y="1457.32" font-size="12" fill="#56657a">all, write input order; singletons pass.</text>
+</g>
+<g data-input="proteins">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Proteins</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g>
+<rect x="16" y="1493" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1513.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Alignment</text>
+<text x="240" y="1530.96" font-size="11" fill="#56657a" text-anchor="middle">aligned FASTA</text>
+</g>
+</svg>

@@ -1,0 +1,711 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "LatticeAlign",
+  "category": "msa",
+  "source": {
+    "files": [
+      "aligner.cpp",
+      "build.sh",
+      "run.sh"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-11"
+  },
+  "inputs": [
+    {
+      "id": "proteins",
+      "label": "Proteins",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "encode",
+      "title": "Encode protein residues",
+      "detail": "Read N proteins; encode 20 amino acids for substitution scores ×0.30; unknown residues score −0.20.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "proteins"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            5,
+            5
+          ],
+          "snippet": "exec \"$here/aligner\" \"$1\" \"$2\" \"${3:-1}\""
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            188,
+            188
+          ],
+          "snippet": "ifstream in(argv[1]);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            190,
+            190
+          ],
+          "snippet": "auto p=AA.find(toupper((unsigned char)c));x.code.push_back(p==string::npos?20:p);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            78,
+            78
+          ],
+          "snippet": "scale=param(\"ALIGN_SCALE\",.30f), mix=param(\"ALIGN_B45\",0);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            79,
+            79
+          ],
+          "snippet": "(B[x][y]*(1-mix)+B45[x][y]*(2.0f/3)*mix)*scale : -.20f"
+        }
+      ]
+    },
+    {
+      "id": "posterior",
+      "title": "Infer pairwise matches",
+      "detail": "For ≤10^8 residue pairs: forward–backward; gap open 0.02, extend 0.75; terminal log weight −0.08.",
+      "methods": [
+        "residue_scoring/probabilistic_scores/pairwise_posterior_probability",
+        "gap_model/probabilistic_gaps/hmm_transition_gap_model"
+      ],
+      "condition": "If fit",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            71,
+            71
+          ],
+          "snippet": "if((long long)n*m>100000000LL){"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            78,
+            78
+          ],
+          "snippet": "op=param(\"ALIGN_OPEN\",.02f)"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            78,
+            78
+          ],
+          "snippet": "ex=variant?param(\"ALIGN_EXT2\",.95f):param(\"ALIGN_EXT\",.75f)"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            78,
+            78
+          ],
+          "snippet": "terminal=variant?param(\"ALIGN_TERM2\",-.02f):param(\"ALIGN_TERM\",-.08f)"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            82,
+            82
+          ],
+          "snippet": "c.a=lse3(p.a+mm,p.b+close,p.c+close)+em(i,j);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            89,
+            89
+          ],
+          "snippet": "c.a=lse2(c.a,mm+v); c.b=lse2(c.b,close+v); c.c=lse2(c.c,close+v);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            94,
+            94
+          ],
+          "snippet": "if(v>logf(.005f)) result.row[i-1].push_back({j-1,expf(v)});"
+        }
+      ]
+    },
+    {
+      "id": "blend",
+      "title": "Blend gap models",
+      "detail": "For pair grids ≤10^8: mix equal parts with a second model; gap extension 0.95, terminal log weight −0.02.",
+      "methods": [],
+      "condition": "If lengths differ by >150",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            198,
+            198
+          ],
+          "snippet": "abs((int)s[i].seq.size()-(int)s[j].seq.size())>150"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            198,
+            198
+          ],
+          "snippet": "(long long)s[i].seq.size()*s[j].seq.size()<=100000000LL"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            198,
+            198
+          ],
+          "snippet": "Mat q=posterior(s[i],s[j],1);p=blend(p,q,.5f);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            102,
+            102
+          ],
+          "snippet": "if(k<b.row[i].size()&&b.row[i][k].j==col) v+=t*b.row[i][k++].p;"
+        }
+      ]
+    },
+    {
+      "id": "large_pairs",
+      "title": "Place oversized pairs",
+      "detail": "Assign support 0.6 to matches at proportional residue positions instead of computing posteriors.",
+      "methods": [],
+      "condition": "If pair grid >10^8",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            71,
+            71
+          ],
+          "snippet": "if((long long)n*m>100000000LL){"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            73,
+            73
+          ],
+          "snippet": "int j=(long long)i*m/max(n,1);p.row[i].push_back({min(j,m-1),.6f});"
+        }
+      ]
+    },
+    {
+      "id": "similarity",
+      "title": "Summarize pair support",
+      "detail": "Cap each row at 32 entries if N>40, tighter if memory requires; similarity is support/shorter length.",
+      "methods": [],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            191,
+            191
+          ],
+          "snippet": "int N=s.size();row_limit=N>40?32:1000000;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            193,
+            193
+          ],
+          "snippet": "row_limit=min(row_limit,max(4,(int)min(1000000.0,16000000000.0/(16.0*N*total_length))));"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            110,
+            110
+          ],
+          "snippet": "row.resize(row_limit);sort(row.begin(),row.end(),[](Entry a,Entry b){return a.j<b.j;});"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            198,
+            198
+          ],
+          "snippet": "prune(p);float sum=0,identical=0;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            198,
+            198
+          ],
+          "snippet": "sim[i][j]=sim[j][i]=sum/max(1,min((int)s[i].seq.size(),(int)s[j].seq.size()));"
+        }
+      ]
+    },
+    {
+      "id": "weights",
+      "title": "Downweight close sequences",
+      "detail": "Weight = 1/(1 + neighbours with posterior-weighted identity ≥85 %); normalize to mean 1.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            198,
+            198
+          ],
+          "snippet": "ident[i][j]=ident[j][i]=identical/max(sum,.00001f);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            199,
+            199
+          ],
+          "snippet": "float cutoff=param(\"ALIGN_IDCUTOFF\",.85f);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            200,
+            200
+          ],
+          "snippet": "float den=1;for(int j=0;j<N;j++)if(i!=j && ident[i][j]>=cutoff)den++;weights[i]=1/den;sum+=weights[i];"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            200,
+            200
+          ],
+          "snippet": "for(float &w:weights)w*=N/sum;"
+        }
+      ]
+    },
+    {
+      "id": "consistency",
+      "title": "Transform match support",
+      "detail": "Mix direct and weighted transitive support; all intermediates if N≤24, else 12; skip pair grids >3×10^7.",
+      "methods": [
+        "residue_scoring/consistency_scores/consistency_transformation"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            120,
+            120
+          ],
+          "snippet": "if((long long)n*m>30000000LL){result[k]=orig;continue;}"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            123,
+            123
+          ],
+          "snippet": "int limit=min((int)candidates.size(),N<=24?N:12);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            125,
+            125
+          ],
+          "snippet": "dense[(size_t)i*m+e.j]=2*e.p;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            128,
+            128
+          ],
+          "snippet": "dense[(size_t)i*m+f.j]+=weight*e.p*f.p;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            131,
+            131
+          ],
+          "snippet": "float v=dense[(size_t)i*m+j]/den;if(v>=.005f)p.row[i].push_back({j,v});"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            203,
+            203
+          ],
+          "snippet": "int rounds=getenv(\"ALIGN_CONS\")?atoi(getenv(\"ALIGN_CONS\")):2;"
+        }
+      ]
+    },
+    {
+      "id": "guide",
+      "title": "Choose profile partners",
+      "detail": "Start with single sequences; use UPGMA to select clusters with highest mean fixed pair similarity.",
+      "methods": [
+        "guide_tree/agglomerative_clustering/upgma"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            204,
+            204
+          ],
+          "snippet": "prof.push_back({{i},{s[i].seq}});members.push_back({i});live.push_back(true);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            205,
+            205
+          ],
+          "snippet": "for(int t=1;t<N;t++){"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            206,
+            206
+          ],
+          "snippet": "for(int a:members[i])for(int b:members[j])z+=sim[a][b];z/=members[i].size()*members[j].size();"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            206,
+            206
+          ],
+          "snippet": "if(z>best){best=z;x=i;y=j;}"
+        }
+      ]
+    },
+    {
+      "id": "profile_dp",
+      "title": "Align profile columns",
+      "detail": "For ≤6×10^7 cells: global DP on weighted mean support; gap open 0.08, extension 0; terminal gaps free.",
+      "methods": [
+        "gap_model/gap_costs/affine_gap_penalty",
+        "gap_model/gap_costs/terminal_gap_discount",
+        "alignment_algorithm/dynamic_programming/global_dp"
+      ],
+      "condition": "If fit",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            143,
+            143
+          ],
+          "snippet": "if((long long)n*m>60000000LL){"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            160,
+            160
+          ],
+          "snippet": "sc[(size_t)posa[x][i]*m+posb[y][e.j]]+=e.p*weights[a.ids[x]]*weights[b.ids[y]];"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            162,
+            162
+          ],
+          "snippet": "float denom=wa*wb;float offset=param(\"ALIGN_OFFSET\",0);for(auto &v:sc)v=v/denom-offset;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            164,
+            164
+          ],
+          "snippet": "float gap=param(\"ALIGN_GAP\",.08f);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            168,
+            168
+          ],
+          "snippet": "float cost=(j==0||j==m)?0:gap;v.y=q.x-cost;v.py=0;if(q.y>v.y){v.y=q.y;v.py=1;}"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            171,
+            171
+          ],
+          "snippet": "if(q.y>q.x)st=1;if(q.z>(st==0?q.x:q.y))st=2;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            172,
+            172
+          ],
+          "snippet": "if(st==0){ops.push_back('M');st=v.px;i--;j--;}"
+        }
+      ]
+    },
+    {
+      "id": "large_profiles",
+      "title": "Place oversized profiles",
+      "detail": "Pair columns by relative position and insert gaps as needed, preserving every existing column.",
+      "methods": [],
+      "condition": "If profile grid >6×10^7",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            143,
+            143
+          ],
+          "snippet": "if((long long)n*m>60000000LL){"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            148,
+            148
+          ],
+          "snippet": "long long left=(long long)(i+1)*m,right=(long long)(j+1)*n;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            149,
+            149
+          ],
+          "snippet": "if(left<right && n>m)takeb=false;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            150,
+            150
+          ],
+          "snippet": "else if(right<left && m>n)takea=false;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            152,
+            152
+          ],
+          "snippet": "out.rows[k]+=takea?a.rows[k][i]:'-';"
+        }
+      ]
+    },
+    {
+      "id": "assemble",
+      "title": "Join profile rows",
+      "detail": "Preserve child columns and insert gaps across rows; replace both guide clusters with the merged profile.",
+      "methods": [
+        "assembly_strategy/guide_tree_guided/progressive_profile_merging"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            174,
+            174
+          ],
+          "snippet": "out.rows[k]+=op=='B'?'-':a.rows[k][i];"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            207,
+            207
+          ],
+          "snippet": "Profile p=mergeprof(prof[x],prof[y],mats,weights);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            207,
+            207
+          ],
+          "snippet": "live[x]=live[y]=false;prof.push_back(move(p));members.push_back(move(mem));live.push_back(true);"
+        }
+      ]
+    },
+    {
+      "id": "refine",
+      "title": "Refine and export alignment",
+      "detail": "Two passes realign shuffled guide splits (24/pass if N>40); accept all, write input order; singletons pass.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            210,
+            210
+          ],
+          "snippet": "int refine=getenv(\"ALIGN_REFINE\")?atoi(getenv(\"ALIGN_REFINE\")):2;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            212,
+            212
+          ],
+          "snippet": "for(int i=0;i<2*N-2;i++)order.push_back(i);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            214,
+            214
+          ],
+          "snippet": "unsigned state=1234567+pass*987;"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            215,
+            215
+          ],
+          "snippet": "if(N>40 && order.size()>24)order.resize(24);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            181,
+            181
+          ],
+          "snippet": "if((bool)selected[p.ids[x]]==keep && p.rows[x][col]!='-'){any=true;break;}"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            216,
+            216
+          ],
+          "snippet": "if(!a.ids.empty()&&!b.ids.empty())out=mergeprof(a,b,mats,weights);"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            218,
+            218
+          ],
+          "snippet": "for(int i=0;i<N;i++)rows[out.ids[i]]=out.rows[i];"
+        },
+        {
+          "file": "aligner.cpp",
+          "lines": [
+            218,
+            218
+          ],
+          "snippet": "for(int i=0;i<N;i++)f<<'>'<<s[i].name<<'\\n'<<rows[i]<<'\\n';return f?0:1;"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "encode"
+    ],
+    [
+      "posterior"
+    ],
+    [
+      "blend"
+    ],
+    [
+      "large_pairs"
+    ],
+    [
+      "similarity"
+    ],
+    [
+      "weights"
+    ],
+    [
+      "consistency"
+    ],
+    [
+      "guide"
+    ],
+    [
+      "profile_dp"
+    ],
+    [
+      "large_profiles"
+    ],
+    [
+      "assemble"
+    ],
+    [
+      "refine"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 6,
+      "last_row": 6,
+      "label": "2 consistency rounds"
+    },
+    {
+      "first_row": 7,
+      "last_row": 10,
+      "label": "N−1 progressive merges"
+    }
+  ],
+  "bypass": [],
+  "outputs": [
+    {
+      "id": "alignment",
+      "label": "Alignment",
+      "format": "aligned FASTA"
+    }
+  ]
+}

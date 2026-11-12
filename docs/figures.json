@@ -1,0 +1,26 @@
+{
+  "flow_has_accent_key": false,
+  "flow_stage_count": 12,
+  "flow_stage_titles": [
+    "Encode protein residues",
+    "Infer pairwise matches",
+    "Blend gap models",
+    "Place oversized pairs",
+    "Summarize pair support",
+    "Downweight close sequences",
+    "Transform match support",
+    "Choose profile partners",
+    "Align profile columns",
+    "Place oversized profiles",
+    "Join profile rows",
+    "Refine and export alignment"
+  ],
+  "tool": "LatticeAlign",
+  "category": "msa",
+  "ontology_task": "msa",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 33,
+  "tool_method_count": 8,
+  "ontology_outside_count": 0,
+  "ontology_alt": "LatticeAlign ranks 7 of 26 in msa (Combined 51.5, SOTA baseline 51.4). It uses 8 ontology methods; 0 are outside the reference library."
+}
